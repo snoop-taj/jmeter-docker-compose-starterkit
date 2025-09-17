@@ -1,0 +1,2 @@
+
+* * * * * root export PATH=$PATH:/opt/jmeter/apache-jmeter-5.4.1/bin:/usr/local/openjdk-16/bin; /opt/entrypoint.sh >> /proc/1/fd/1 2>&1

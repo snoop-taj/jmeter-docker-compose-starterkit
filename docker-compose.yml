@@ -1,0 +1,54 @@
+version: "3.3"
+services:
+  jmeter:
+    build:
+      context: .
+      args:
+        - JMETER_VERSION=5.4.1
+    container_name: jmeter
+    user: 0:0
+    environment:
+      JMX_FOLDER: ${JMX_FOLDER}
+    links:
+      - influxdb
+    volumes:
+      - ./scenario:/scenario
+      - ./log:/opt/jmeter/apache-jmeter/logs
+      - ./report:/opt/jmeter/apache-jmeter/results
+      - ./entrypoint.sh:/opt/entrypoint.sh
+    env_file:
+      - scenario/my-scenario/.env
+    depends_on:
+      - activemq
+    privileged: true
+
+  influxdb:
+    image: influxdb:1.7.4
+    container_name: influxdb
+    ports:
+      - "8086:8086"
+    env_file:
+      - ./influx-grafana/env.influxdb
+    volumes:
+    - ./influx-grafana/influx-data:/var/lib/influxdb
+
+  grafana:
+    image: grafana/grafana:10.0.3
+    container_name: grafana
+    ports:
+      - "30000:3000"
+    env_file:
+      - ./influx-grafana/env.grafana
+    links:
+      - influxdb
+    volumes:
+      - ./influx-grafana/grafana/provisioning/:/etc/grafana/provisioning/
+      - ./influx-grafana/grafana/dashboards/:/var/lib/grafana/dashboards/
+
+  activemq:
+    image: rmohr/activemq
+    container_name: activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
